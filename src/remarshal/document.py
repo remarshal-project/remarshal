@@ -198,14 +198,28 @@ def validate_value_count(doc: Document, *, maximum: int) -> None:
 
     count = 0
 
-    def count_callback(x: Any) -> Any:
-        nonlocal count, maximum
+    def count_value() -> None:
+        nonlocal count
 
         count += 1
         if count > maximum:
             msg = f"document contains too many values (over {maximum})"
             raise TooManyValuesError(msg)
 
-        return x
+    def walk(x: Any) -> None:
+        # Every element of a container is one value, and its own elements are
+        # counted in turn. The top-level document itself is not a value, so a
+        # flat array of n items counts as n, as it always has.
+        if isinstance(x, dict):
+            for v in x.values():
+                count_value()
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                count_value()
+                walk(v)
+        elif isinstance(x, TaggedValue):
+            count_value()
+            walk(x.value)
 
-    traverse(doc, instance_callbacks=[(object, count_callback)])
+    walk(doc)

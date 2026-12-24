@@ -24,6 +24,7 @@ from remarshal.document import (
     envelopes_to_tags,
     reject_special_keys,
     tags_to_envelopes,
+    validate_value_count,
 )
 from remarshal.main import (
     Defaults,
@@ -849,6 +850,59 @@ class TestRemarshal:
     def test_yaml_billion_laughs(self, convert_and_read) -> None:
         with pytest.raises(remarshal.TooManyValuesError):
             convert_and_read("lol.yml", "yaml", "json")
+
+    @pytest.mark.parametrize(
+        ("document", "maximum"),
+        [
+            ([], 0),
+            ([1, 2, 3], 3),
+            ([[], [], []], 3),
+            ([[[1]]], 3),
+            ({"a": {}, "b": {}}, 2),
+            ({"a": {"b": {"c": 1}}}, 3),
+        ],
+    )
+    def test_max_values_counts_nested_values(self, document, maximum) -> None:
+        validate_value_count(document, maximum=maximum)
+
+    @pytest.mark.parametrize(
+        ("document", "maximum"),
+        [
+            ([1, 2, 3], 2),
+            ([[], [], []], 2),
+            ([[[1]]], 2),
+            ({"a": {}, "b": {}}, 1),
+            ({"a": {"b": {"c": 1}}}, 2),
+        ],
+    )
+    def test_max_values_rejects_nested_values_over_limit(
+        self, document, maximum
+    ) -> None:
+        with pytest.raises(remarshal.TooManyValuesError):
+            validate_value_count(document, maximum=maximum)
+
+    def test_max_values_nested_list_end_to_end(self, tmp_path) -> None:
+        source = tmp_path / "nested.json"
+        source.write_text("[[],[],[]]")
+        target = tmp_path / "nested.out.json"
+
+        with pytest.raises(remarshal.TooManyValuesError):
+            remarshal.remarshal(
+                "json",
+                "json",
+                str(source),
+                str(target),
+                max_values=1,
+            )
+
+        remarshal.remarshal(
+            "json",
+            "json",
+            str(source),
+            str(target),
+            max_values=3,
+        )
+        assert target.read_text() == "[[],[],[]]\n"
 
     def test_yaml_norway_problem_from_default(self, convert_and_read) -> None:
         output = convert_and_read(
