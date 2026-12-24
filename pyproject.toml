@@ -274,6 +274,7 @@ env_list = [
   "py312",
   "py313",
   "py314",
+  "py315",
 ]
 skip_missing_interpreters = true
 
