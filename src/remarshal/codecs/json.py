@@ -23,6 +23,14 @@ def _json_default_stringify(obj: Any) -> str:
     raise TypeError(msg)
 
 
+def _reject_lossy_json_key(key: Any) -> Any:
+    reject_special_keys(key)
+    if isinstance(key, (int, float)):
+        msg = "numeric key"
+        raise TypeError(msg)
+    return key
+
+
 class JSONDecoder(Decoder):
     name: ClassVar[str] = "json"
 
@@ -47,7 +55,7 @@ class JSONEncoder(Encoder[JSONOptions]):
             key_callback = stringify_special_keys
         else:
             default_callback = None
-            key_callback = reject_special_keys
+            key_callback = _reject_lossy_json_key
 
         try:
             text = (
