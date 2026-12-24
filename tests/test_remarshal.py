@@ -712,6 +712,20 @@ class TestRemarshal:
                 )
                 assert output == reference, message
 
+    @pytest.mark.parametrize("source", ['7: a\n"7": b\n', "nested: {1.5: x}\n"])
+    def test_yaml2json_numeric_key(self, tmp_path, convert_and_read, source) -> None:
+        path = tmp_path / "numeric.yaml"
+        path.write_text(source, encoding="utf-8")
+        with pytest.raises(ValueError, match="numeric key"):
+            convert_and_read(str(path), "yaml", "json")
+
+    def test_yaml2json_numeric_key_stringify(self, convert_and_read) -> None:
+        output = convert_and_read(
+            "numeric-key-null-value.yaml", "yaml", "json", stringify=True
+        )
+        expected = b'{"0":null}\n'
+        assert output == expected
+
     def test_yaml2json_bool_null_key(self, convert_and_read) -> None:
         output = convert_and_read(
             "bool-null-key.yaml",

@@ -29,7 +29,7 @@ Remarshal exits with an error.
 Use the option `-k`/`--stringify` to relax this restriction.
 It will make Remarshal do the following:
 
-- When converting to JSON, turn boolean and null keys and date-time keys and values into strings.
+- When converting to JSON, turn boolean, numeric, and null keys and date-time keys and values into strings.
 - When converting to TOML, turn boolean, date-time, and null keys and null values into strings.
 
 This is **usually what you want**.
