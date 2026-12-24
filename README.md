@@ -1,7 +1,7 @@
 # Remarshal
 
 [![PyPI package version badge.](https://img.shields.io/pypi/v/remarshal)](https://pypi.org/project/remarshal/)
-![Python 3.12, 3.13, 3.14 supported.](https://img.shields.io/badge/python-3.12_%7C_3.13_%7C_3.14-blue)
+![Python 3.12, 3.13, 3.14, 3.15 supported.](https://img.shields.io/badge/python-3.12_%7C_3.13_%7C_3.14_%7C_3.15-blue)
 [![PyPI download statistics badge.](https://img.shields.io/pypi/dm/remarshal)](https://pypistats.org/packages/remarshal)
 
 Convert between CBOR, JSON, MessagePack, TOML, and YAML.
