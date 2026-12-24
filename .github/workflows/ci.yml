@@ -13,24 +13,24 @@ jobs:
         os:
           - name: freebsd
             architecture: x86-64
-            version: '15.0'
+            version: '15.1'
             host: ubuntu-latest
 
           - name: netbsd
             architecture: x86-64
-            version: '10.1'
+            version: '11.1'
             host: ubuntu-latest
 
           - name: openbsd
             architecture: x86-64
-            version: '7.8'
+            version: '8.0'
             host: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Run CI script on ${{ matrix.os.name }}
-        uses: cross-platform-actions/action@v1.3.0
+        uses: cross-platform-actions/action@v1.9.0
         with:
           operating_system: ${{ matrix.os.name }}
           architecture: ${{ matrix.os.architecture }}
@@ -42,7 +42,7 @@ jobs:
 
           PATH=$HOME/.local/bin:$PATH
 
-          py_ver_period=3.12
+          py_ver_period=3.14
           py_ver=$(echo "$py_ver_period" | tr -d .)
 
           case "$(uname)" in
@@ -52,7 +52,7 @@ jobs:
 
             NetBSD)
               sudo pkgin -y install py"$py_ver"-pipx
-              sudo ln -s /usr/pkg/bin/pipx"$py_ver_period" /usr/pkg/bin/pipx
+              sudo ln -s /usr/pkg/bin/pipx-"$py_ver_period" /usr/pkg/bin/pipx
               ;;
 
             OpenBSD)
