@@ -631,7 +631,6 @@ def remarshal(
 
     try:
         input_file = sys.stdin.buffer if input == "-" else Path(input).open("rb")
-        output_file = sys.stdout.buffer if output == "-" else Path(output).open("wb")
 
         input_data = input_file.read()
         if not isinstance(input_data, bytes):
@@ -680,6 +679,7 @@ def remarshal(
             options=options,
         )
 
+        output_file = sys.stdout.buffer if output == "-" else Path(output).open("wb")
         output_file.write(encoded)
     finally:
         if input_file is not None:
