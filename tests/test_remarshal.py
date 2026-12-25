@@ -439,6 +439,25 @@ class TestRemarshal:
         reference = read_file("array.json")
         assert output == reference
 
+    def test_same_input_and_output(self, tmp_path) -> None:
+        path = tmp_path / "data.json"
+        path.write_bytes(b'{"answer": 42}')
+
+        remarshal.remarshal("json", "json", path, path)
+
+        expected = b'{"answer":42}\n'
+        assert path.read_bytes() == expected
+
+    def test_encoding_error_preserves_output(self, tmp_path) -> None:
+        output = tmp_path / "data.toml"
+        original = b"answer = 42\n"
+        output.write_bytes(original)
+
+        with pytest.raises(TypeError, match="cannot be encoded as TOML"):
+            remarshal.remarshal("json", "toml", data_file_path("array.json"), output)
+
+        assert output.read_bytes() == original
+
     def test_malformed_json(self, convert_and_read) -> None:
         with pytest.raises(ValueError):
             convert_and_read("garbage", "json", "yaml")
