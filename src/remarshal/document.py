@@ -207,9 +207,9 @@ def validate_value_count(doc: Document, *, maximum: int) -> None:
             raise TooManyValuesError(msg)
 
     def walk(x: Any) -> None:
-        # Every element of a container is one value, and its own elements are
-        # counted in turn. The top-level document itself is not a value, so a
-        # flat array of n items counts as n, as it always has.
+        """Count every element of `x` as one value, recursively for containers.
+        The top-level document itself does not count.
+        This means a flat array of _n_ items counts as _n_."""
         if isinstance(x, dict):
             for v in x.values():
                 count_value()
