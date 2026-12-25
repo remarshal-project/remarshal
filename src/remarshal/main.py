@@ -631,7 +631,6 @@ def remarshal(
 
     try:
         input_file = sys.stdin.buffer if input == "-" else Path(input).open("rb")
-        output_file = sys.stdout.buffer if output == "-" else Path(output).open("wb")
 
         input_data = input_file.read()
         if not isinstance(input_data, bytes):
@@ -680,9 +679,13 @@ def remarshal(
             options=options,
         )
 
+        # Open the output only after conversion succeeds, so a failed
+        # conversion does not truncate an existing output file (and
+        # converting a file onto itself works).
+        output_file = sys.stdout.buffer if output == "-" else Path(output).open("wb")
         output_file.write(encoded)
     finally:
-        if input_file is not None:
+        if input != "-" and input_file is not None:
             input_file.close()
         if output != "-" and output_file is not None:
             output_file.close()
