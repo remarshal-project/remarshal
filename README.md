@@ -58,8 +58,10 @@ There are limitations on what data can be converted between formats.
 
 Conversion to Python code is one-way.
 
-Python output is either from [`repr`](https://docs.python.org/3/library/functions.html#repr) (the default) or formatted by [`pprint.pformat`](https://docs.python.org/3/library/pprint.html#pprint.pformat) (when you pass the option `--indent`).
-The default `repr` format ignores `-s`/`--sort-keys`.
+Python output is either from [`repr`](https://docs.python.org/3/library/functions.html#repr) (the default) or formatted by [`pprint.pformat`](https://docs.python.org/3/library/pprint.html#pprint.pformat).
+The latter is used when you pass `--indent` or `-s`/`--sort-keys`.
+The default `repr` format preserves key order.
+With `--sort-keys` dictionary keys are sorted recursively.
 
 The style of `pprint` may not match your project's coding style.
 It is recommended to apply your preferred Python formatter to the output.
