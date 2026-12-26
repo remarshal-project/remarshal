@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pprint
+import sys
 from typing import TYPE_CHECKING, ClassVar
 
 from remarshal.codec import Encoder
@@ -18,7 +19,12 @@ class PythonEncoder(Encoder[PythonOptions]):
 
     def encode(self, data: Document, options: PythonOptions) -> bytes:
         if options.indent is None:
-            code = repr(data)
+            if options.sort_keys:
+                # repr() cannot sort; an unbounded width keeps the output on
+                # a single line like repr().
+                code = pprint.pformat(data, sort_dicts=True, width=sys.maxsize)
+            else:
+                code = repr(data)
         else:
             code = pprint.pformat(
                 data,

@@ -732,6 +732,16 @@ class TestRemarshal:
                 )
                 assert output == reference, message
 
+    def test_sort_keys_python_without_indent(self, convert_and_read) -> None:
+        output = convert_and_read(
+            "order.json",
+            "json",
+            "python",
+            indent=None,
+            sort_keys=True,
+        )
+        assert output == b"{'bar': 2, 'baz': 3, 'foo': 1}\n"
+
     @pytest.mark.parametrize("source", ['7: a\n"7": b\n', "nested: {1.5: x}\n"])
     def test_yaml2json_numeric_key(self, tmp_path, convert_and_read, source) -> None:
         path = tmp_path / "numeric.yaml"
