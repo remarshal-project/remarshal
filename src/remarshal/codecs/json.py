@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import json as _json
 from typing import Any, ClassVar, cast
 
@@ -17,7 +17,7 @@ UTF_8 = "utf-8"
 
 
 def _json_default_stringify(obj: Any) -> str:
-    if isinstance(obj, (datetime.date, datetime.datetime, datetime.time)):
+    if isinstance(obj, (dt.date, dt.datetime, dt.time)):
         return obj.isoformat()
     msg = f"{obj!r} is not JSON serializable"
     raise TypeError(msg)

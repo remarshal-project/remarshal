@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import errno
 import functools
 import inspect
@@ -154,9 +154,7 @@ def convert_and_read(tmp_path):
 
 
 def patch_date(x: Any) -> Any:
-    x["owner"]["dob"] = datetime.datetime(
-        1979, 5, 27, 7, 32, 0, 0, datetime.timezone.utc
-    )
+    x["owner"]["dob"] = dt.datetime(1979, 5, 27, 7, 32, 0, 0, dt.timezone.utc)
 
     return x
 
@@ -214,9 +212,7 @@ class TestRemarshal:
 
     def test_json2python(self, convert_and_read) -> None:
         def patch(x: Any) -> Any:
-            x["owner"]["dob"] = datetime.datetime(
-                1979, 5, 27, 7, 32, tzinfo=datetime.timezone.utc
-            )
+            x["owner"]["dob"] = dt.datetime(1979, 5, 27, 7, 32, tzinfo=dt.timezone.utc)
             return x
 
         output = convert_and_read(
@@ -1283,17 +1279,17 @@ class TestRejectSpecialKeys:
     def test_datetime_key_raises_datetime_error(self) -> None:
         # datetime.datetime is a subclass of datetime.date; the more specific
         # check must come first so the error message is accurate.
-        dt = datetime.datetime(2024, 1, 1, 12, 0, 0, tzinfo=datetime.timezone.utc)
+        date_time = dt.datetime(2024, 1, 1, 12, 0, 0, tzinfo=dt.timezone.utc)
         with pytest.raises(TypeError, match="date-time key"):
-            reject_special_keys(dt)
+            reject_special_keys(date_time)
 
     def test_date_key_raises_date_error(self) -> None:
         with pytest.raises(TypeError, match="date key"):
-            reject_special_keys(datetime.date(2024, 1, 1))
+            reject_special_keys(dt.date(2024, 1, 1))
 
     def test_time_key_raises_time_error(self) -> None:
         with pytest.raises(TypeError, match="time key"):
-            reject_special_keys(datetime.time(12, 0, 0))
+            reject_special_keys(dt.time(12, 0, 0))
 
     def test_bool_key_raises_boolean_error(self) -> None:
         key = True

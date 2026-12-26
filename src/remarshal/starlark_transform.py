@@ -22,7 +22,7 @@ Key facts that shape the bridge:
 from __future__ import annotations
 
 import base64
-import datetime
+import datetime as dt
 from typing import Any, Callable
 
 from starlark import (
@@ -39,89 +39,89 @@ from starlark import compile as starlark_compile
 # === Predeclared `remarshal` helper module ===
 
 
-def b_bytes_to_str(b: Any, encoding: str = "utf-8") -> str:
-    if not isinstance(b, bytes):
-        msg = f"remarshal.bytes_to_str: requires bytes, got {type(b).__name__!r}"
+def b_bytes_to_str(value: Any, /, encoding: str = "utf-8") -> str:
+    if not isinstance(value, bytes):
+        msg = f"remarshal.bytes_to_str: requires bytes, got {type(value).__name__!r}"
         raise TypeError(msg)
     if not isinstance(encoding, str):
         msg = "remarshal.bytes_to_str: encoding must be a string"
         raise TypeError(msg)
-    return b.decode(encoding)
+    return value.decode(encoding)
 
 
-def b_str_to_bytes(s: Any, encoding: str = "utf-8") -> bytes:
-    if not isinstance(s, str):
-        msg = f"remarshal.str_to_bytes: requires a string, got {type(s).__name__!r}"
+def b_str_to_bytes(value: Any, /, encoding: str = "utf-8") -> bytes:
+    if not isinstance(value, str):
+        msg = f"remarshal.str_to_bytes: requires a string, got {type(value).__name__!r}"
         raise TypeError(msg)
     if not isinstance(encoding, str):
         msg = "remarshal.str_to_bytes: encoding must be a string"
         raise TypeError(msg)
-    return s.encode(encoding)
+    return value.encode(encoding)
 
 
-def b_bytes_len(b: Any) -> int:
-    if not isinstance(b, bytes):
-        msg = f"remarshal.bytes_len: requires bytes, got {type(b).__name__!r}"
+def b_bytes_len(value: Any, /) -> int:
+    if not isinstance(value, bytes):
+        msg = f"remarshal.bytes_len: requires bytes, got {type(value).__name__!r}"
         raise TypeError(msg)
-    return len(b)
+    return len(value)
 
 
-def b_bytes_to_base64(b: Any) -> str:
-    if not isinstance(b, bytes):
+def b_bytes_to_base64(value: Any, /) -> str:
+    if not isinstance(value, bytes):
         msg = "remarshal.bytes_to_base64: requires bytes"
         raise TypeError(msg)
-    return base64.b64encode(b).decode("ascii")
+    return base64.b64encode(value).decode("ascii")
 
 
-def b_base64_to_bytes(s: Any) -> bytes:
-    if not isinstance(s, str):
+def b_base64_to_bytes(value: Any, /) -> bytes:
+    if not isinstance(value, str):
         msg = "remarshal.base64_to_bytes: requires a string"
         raise TypeError(msg)
     try:
-        return base64.b64decode(s, validate=True)
+        return base64.b64decode(value, validate=True)
     except Exception as e:
         msg = f"remarshal.base64_to_bytes: {e}"
         raise ValueError(msg)
 
 
-def b_datetime_to_iso(dt: Any) -> str:
-    if not isinstance(dt, (datetime.datetime, datetime.date, datetime.time)):
+def b_datetime_to_iso(value: Any, /) -> str:
+    if not isinstance(value, (dt.datetime, dt.date, dt.time)):
         msg = (
             "remarshal.datetime_to_iso: requires a date, time, or "
-            f"datetime, got {type(dt).__name__!r}"
+            f"datetime, got {type(value).__name__!r}"
         )
         raise TypeError(msg)
-    return dt.isoformat()
+    return value.isoformat()
 
 
-def b_iso_to_datetime(s: Any) -> datetime.datetime:
-    if not isinstance(s, str):
+def b_iso_to_datetime(value: Any, /) -> dt.datetime:
+    if not isinstance(value, str):
         msg = "remarshal.iso_to_datetime: requires a string"
         raise TypeError(msg)
     try:
-        return datetime.datetime.fromisoformat(s)
+        return dt.datetime.fromisoformat(value)
     except ValueError as e:
         msg = f"remarshal.iso_to_datetime: {e}"
         raise ValueError(msg)
 
 
-def b_iso_to_date(s: Any) -> datetime.date:
-    if not isinstance(s, str):
+def b_iso_to_date(value: Any, /) -> dt.date:
+    if not isinstance(value, str):
         msg = "remarshal.iso_to_date: requires a string"
         raise TypeError(msg)
     try:
-        return datetime.date.fromisoformat(s)
+        return dt.date.fromisoformat(value)
     except ValueError as e:
         msg = f"remarshal.iso_to_date: {e}"
         raise ValueError(msg)
 
 
-def b_iso_to_time(s: Any) -> datetime.time:
-    if not isinstance(s, str):
+def b_iso_to_time(value: Any, /) -> dt.time:
+    if not isinstance(value, str):
         msg = "remarshal.iso_to_time: requires a string"
         raise TypeError(msg)
     try:
-        return datetime.time.fromisoformat(s)
+        return dt.time.fromisoformat(value)
     except ValueError as e:
         msg = f"remarshal.iso_to_time: {e}"
         raise ValueError(msg)

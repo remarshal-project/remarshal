@@ -255,7 +255,12 @@ max-statements = 100
   "PLC0415",
   "PLR0913",
 ]
-"tests/test_remarshal.py" = ["F841", "PT011", "SLF001"]
+"tests/test_remarshal.py" = [
+  "F841",
+  "PLR2004",
+  "PT011",
+  "SLF001",
+]
 "tests/test_starlark.py" = [
   "B904",
   "E402",

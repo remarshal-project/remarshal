@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence, Union
 
@@ -25,7 +25,7 @@ class TaggedValue:
 Document = Union[
     bool,
     bytes,
-    datetime.datetime,
+    dt.datetime,
     float,
     int,
     Mapping,
@@ -114,15 +114,15 @@ def reject_special_keys(key: Any) -> Any:
 
     # datetime.datetime is a subclass of datetime.date, so check the more
     # specific type first to produce the correct error message.
-    if isinstance(key, datetime.datetime):
+    if isinstance(key, dt.datetime):
         msg = "date-time key"
         raise TypeError(msg)
 
-    if isinstance(key, datetime.date):
+    if isinstance(key, dt.date):
         msg = "date key"
         raise TypeError(msg)
 
-    if isinstance(key, datetime.time):
+    if isinstance(key, dt.time):
         msg = "time key"
         raise TypeError(msg)
 
@@ -136,7 +136,7 @@ def reject_special_keys(key: Any) -> Any:
 def stringify_special_keys(key: Any) -> Any:
     if isinstance(key, bool):
         return "true" if key else "false"
-    if isinstance(key, (datetime.date, datetime.datetime, datetime.time)):
+    if isinstance(key, (dt.date, dt.datetime, dt.time)):
         return key.isoformat()
     if key is None:
         return "null"

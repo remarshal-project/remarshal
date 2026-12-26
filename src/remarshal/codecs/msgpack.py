@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from typing import ClassVar, cast
 
 import umsgpack
@@ -10,7 +10,7 @@ from remarshal.document import Document, traverse
 from remarshal.options import FormatOptions, MsgPackOptions
 
 
-def _reject_local_datetime(obj: datetime.datetime) -> None:
+def _reject_local_datetime(obj: dt.datetime) -> None:
     if obj.tzinfo is None:
         msg = "'datetime.datetime' without a time zone is unsupported"
         raise TypeError(msg)
@@ -36,7 +36,7 @@ class MsgPackEncoder(Encoder[MsgPackOptions]):
         try:
             traverse(
                 data,
-                instance_callbacks=[(datetime.datetime, _reject_local_datetime)],
+                instance_callbacks=[(dt.datetime, _reject_local_datetime)],
             )
             return umsgpack.packb(data)
         except (TypeError, umsgpack.UnsupportedTypeException) as e:

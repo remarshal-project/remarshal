@@ -9,7 +9,7 @@ These tests are skipped if the `starlark` package isn't installed.
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import json
 import secrets
 from pathlib import Path
@@ -210,54 +210,52 @@ class TestTypes:
 
     def test_datetime_passthrough(self) -> None:
         f = compile_transform("data")
-        dt = datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)
-        assert f(dt) == dt
+        value = dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
+        assert f(value) == value
 
     def test_date_passthrough(self) -> None:
         f = compile_transform("data")
-        d = datetime.date(2024, 1, 2)
-        assert f(d) == d
+        value = dt.date(2024, 1, 2)
+        assert f(value) == value
 
     def test_time_passthrough(self) -> None:
         f = compile_transform("data")
-        t = datetime.time(12, 34, 56)
-        assert f(t) == t
+        value = dt.time(12, 34, 56)
+        assert f(value) == value
 
     def test_datetime_to_iso_helper(self) -> None:
         f = compile_transform("remarshal.datetime_to_iso(data)")
-        dt = datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)
-        assert f(dt) == "2024-01-02T03:04:05+00:00"
+        value = dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
+        assert f(value) == "2024-01-02T03:04:05+00:00"
 
     def test_date_to_iso_helper(self) -> None:
         f = compile_transform("remarshal.datetime_to_iso(data)")
-        assert f(datetime.date(2024, 1, 2)) == "2024-01-02"
+        assert f(dt.date(2024, 1, 2)) == "2024-01-02"
 
     def test_time_to_iso_helper(self) -> None:
         f = compile_transform("remarshal.datetime_to_iso(data)")
-        assert f(datetime.time(1, 2, 3)) == "01:02:03"
+        assert f(dt.time(1, 2, 3)) == "01:02:03"
 
     def test_iso_to_datetime_helper(self) -> None:
         f = compile_transform("remarshal.iso_to_datetime(data)")
         out = f("2024-01-02T03:04:05+00:00")
-        assert out == datetime.datetime(
-            2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc
-        )
+        assert out == dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
 
     def test_iso_to_date_helper(self) -> None:
         f = compile_transform("remarshal.iso_to_date(data)")
-        assert f("2024-01-02") == datetime.date(2024, 1, 2)
+        assert f("2024-01-02") == dt.date(2024, 1, 2)
 
     def test_iso_to_time_helper(self) -> None:
         f = compile_transform("remarshal.iso_to_time(data)")
-        assert f("12:34:56") == datetime.time(12, 34, 56)
+        assert f("12:34:56") == dt.time(12, 34, 56)
 
     def test_replace_datetime_with_string(self) -> None:
         # User wants to stringify a datetime so it can be JSON-encoded.
         f = compile_transform(
             "{k: remarshal.datetime_to_iso(v) for k, v in data.items()}"
         )
-        dt = datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)
-        out = f({"created": dt})
+        value = dt.datetime(2024, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
+        out = f({"created": value})
         assert out == {"created": "2024-01-02T03:04:05+00:00"}
 
     # --- key types ---
